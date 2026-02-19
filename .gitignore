@@ -1,0 +1,8 @@
+node_modules/
+uploads/
+enhanced/
+*.db
+*.log
+.env
+.DS_Store
+.npm-cache/

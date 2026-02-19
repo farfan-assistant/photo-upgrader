@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Upgrader - Real Estate Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa726 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .upload-section {
+            padding: 40px 30px;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 12px;
+            padding: 60px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #fafafa;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .profile-selector {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .profile-selector label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .profile-btn {
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .profile-btn:hover {
+            background: #e0e7ff;
+            border-color: #667eea;
+        }
+
+        .profile-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .enhance-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .enhance-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .enhance-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            display: none;
+            padding: 40px 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .results-section h2 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .result-item {
+            background: #f9f9f9;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .image-container {
+            position: relative;
+            text-align: center;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .result-details {
+            padding: 20px;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            width: 100%;
+            transition: background 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .profile-buttons {
+                flex-direction: column;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📸 Photo Upgrader</h1>
+            <p>Transform real estate photos with AI enhancement</p>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📤</div>
+                <div class="upload-text">Drop your photos here or click to browse</div>
+                <div class="upload-subtext">Supports JPG, PNG, WebP • Max 10MB per file • Up to 10 files</div>
+            </div>
+            <input type="file" id="fileInput" multiple accept="image/*">
+
+            <div class="profile-selector">
+                <label>Enhancement Profile:</label>
+                <div class="profile-buttons">
+                    <div class="profile-btn active" data-profile="real-estate">🏡 Real Estate</div>
+                    <div class="profile-btn" data-profile="interior">🏠 Interior</div>
+                    <div class="profile-btn" data-profile="exterior">🌳 Exterior</div>
+                </div>
+            </div>
+
+            <button class="enhance-btn" id="enhanceBtn" disabled>
+                🚀 Enhance Photos
+            </button>
+        </div>
+
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Enhancing your photos with AI magic...</p>
+        </div>
+
+        <div class="results-section" id="results">
+            <h2>🎉 Enhanced Results</h2>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+
+        <div class="stats" id="stats">
+            Built by Hephaestus • Ready to make your listings shine ✨
+        </div>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+        let selectedProfile = 'real-estate';
+
+        // File input handling
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.querySelector('.upload-area');
+        const enhanceBtn = document.getElementById('enhanceBtn');
+        const loading = document.querySelector('.loading');
+        const results = document.getElementById('results');
+        const resultsGrid = document.getElementById('resultsGrid');
+
+        fileInput.addEventListener('change', handleFiles);
+
+        // Profile selection
+        document.querySelectorAll('.profile-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.profile-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedProfile = btn.dataset.profile;
+            });
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles({ target: { files } });
+        });
+
+        function handleFiles(e) {
+            const files = Array.from(e.target.files);
+            selectedFiles = files.filter(file => {
+                return file.type.startsWith('image/') && file.size <= 10 * 1024 * 1024;
+            });
+
+            if (selectedFiles.length > 0) {
+                enhanceBtn.disabled = false;
+                uploadArea.innerHTML = `
+                    <div class="upload-icon">✅</div>
+                    <div class="upload-text">${selectedFiles.length} photo${selectedFiles.length > 1 ? 's' : ''} selected</div>
+                    <div class="upload-subtext">Click to change or add more photos</div>
+                `;
+            }
+        }
+
+        // Enhancement
+        enhanceBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            const formData = new FormData();
+            selectedFiles.forEach(file => {
+                formData.append('photos', file);
+            });
+            formData.append('profile', selectedProfile);
+
+            // Show loading
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            enhanceBtn.disabled = true;
+
+            try {
+                const response = await fetch('/enhance', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data.results);
+                } else {
+                    alert('Enhancement failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Something went wrong. Please try again.');
+            } finally {
+                loading.style.display = 'none';
+                enhanceBtn.disabled = false;
+            }
+        });
+
+        function displayResults(results) {
+            resultsGrid.innerHTML = '';
+            
+            results.forEach(result => {
+                if (result.error) {
+                    const errorDiv = document.createElement('div');
+                    errorDiv.innerHTML = `
+                        <div class="result-item">
+                            <div style="padding: 20px; text-align: center; color: #dc3545;">
+                                <h3>Error</h3>
+                                <p>${result.filename}: ${result.error}</p>
+                            </div>
+                        </div>
+                    `;
+                    resultsGrid.appendChild(errorDiv);
+                    return;
+                }
+
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'result-item';
+                resultDiv.innerHTML = `
+                    <div class="comparison">
+                        <div class="image-container">
+                            <img src="${result.original.path}" alt="Original">
+                            <div class="image-label">Before</div>
+                        </div>
+                        <div class="image-container">
+                            <img src="${result.enhanced.path}" alt="Enhanced">
+                            <div class="image-label">After ✨</div>
+                        </div>
+                    </div>
+                    <div class="result-details">
+                        <div class="result-stats">
+                            <span>📁 ${result.original.filename}</span>
+                            <span>⚡ ${result.processingTime}ms</span>
+                        </div>
+                        <button class="download-btn" onclick="downloadImage('${result.enhanced.path}', '${result.enhanced.filename}')">
+                            💾 Download Enhanced Photo
+                        </button>
+                    </div>
+                `;
+                resultsGrid.appendChild(resultDiv);
+            });
+
+            results.style.display = 'block';
+            results.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function downloadImage(path, filename) {
+            const link = document.createElement('a');
+            link.href = path;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Load stats on page load
+        fetch('/stats')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('stats').innerHTML = `
+                    📊 ${data.totalUploads} photos enhanced so far • Built by Hephaestus • Ready to make your listings shine ✨
+                `;
+            })
+            .catch(() => {
+                // Keep default text if stats fail
+            });
+    </script>
+</body>
+</html>
